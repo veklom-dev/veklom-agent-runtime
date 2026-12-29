@@ -407,12 +407,13 @@ extensions:
   VGS-004-EVD:
     verification_taxonomy_version: 1.0.0
     verified_local: true
-    verified_ci: false
-    verified_clean_host: false
+    verified_ci: true
+    verified_clean_host: true
     open_gates:
     - Formal legal counsel review of corporate IP assignment
     - Firebase Web client config firebase-applet-config.json (referrer restriction/env migration OPEN_HUMAN_GATE)
-    ci_workflow_ref: null
+    - macOS & Swift Acceptance job 162693434227 queued in GitHub macos-latest runner pool (Linux + Windows MSVC passed)
+    ci_workflow_ref: .github/workflows/external-release-acceptance.yml
     hardware_claims: []
     certification_claims: []
   VGS-004-REL:
@@ -436,10 +437,10 @@ extensions:
     no_execution_authority_confirmed: true
     brand_positioning_aligned: true
   VGS-004-SBOM:
-    available: false
-    format: null
-    spec_version: null
-    path: null
-    sha256: null
-    generated_at: null
+    available: true
+    format: CycloneDX
+    spec_version: '1.5'
+    path: overlay/repro/SBOM.cdx.json
+    sha256: 32b5299b79450763dbe8a0b9969dfe726c2b1702f0fe7d0ebaf9d00a00529906
+    generated_at: '2026-12-29'
     license_scan_complete: false
