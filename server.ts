@@ -7,6 +7,7 @@ import { AutonomyEngine } from "./server/autonomyEngine";
 import { clampString, safeEqual, sanitizeId } from "./server/security";
 import { NativeStateReceiptLedger, evaluateJobNativeStateAuthority } from "./src/nativeStateAuthorityGate";
 import { X402_PRICING_SCHEDULE, quoteX402FairUsage } from "./src/x402FairUsage";
+import { hopfieldProofread } from "./src/isoProofreadingStigmergy";
 
 dotenv.config();
 dns.setDefaultResultOrder("ipv4first");
@@ -85,6 +86,11 @@ async function startServer() {
   app.post("/api/x402/quote", (req, res) => {
     const quote = quoteX402FairUsage(req.body || {});
     res.status(quote.httpStatus).json(quote);
+  });
+
+  app.post("/api/autonomy/iso/proofread", (req, res) => {
+    const out = hopfieldProofread(req.body || {});
+    res.status(out.httpStatus).json(out);
   });
 
   // Update autonomous runtime settings (mode, interval, webhook URL, CALB toggles)
