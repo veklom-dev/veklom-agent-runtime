@@ -5,11 +5,13 @@ import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { AutonomyEngine } from "./server/autonomyEngine";
 import { clampString, safeEqual, sanitizeId } from "./server/security";
+import { NativeStateReceiptLedger, evaluateJobNativeStateAuthority } from "./src/nativeStateAuthorityGate";
 
 dotenv.config();
 dns.setDefaultResultOrder("ipv4first");
 
 const engine = new AutonomyEngine();
+const nativeStateLedger = new NativeStateReceiptLedger();
 
 /**
  * Verifies external ingestion requests against FACTORY_API_KEY when set.
@@ -66,6 +68,12 @@ async function startServer() {
   app.post("/api/autonomy/tick", async (_req, res) => {
     const snapshot = await engine.runCycle();
     res.json(snapshot);
+  });
+
+  // VEKLOM North-Star 6-Stage Native-State Governance verification (RCPT-1425..1428)
+  app.post("/api/autonomy/native-state/verify", (req, res) => {
+    const verdict = evaluateJobNativeStateAuthority(req.body, nativeStateLedger);
+    res.status(verdict.httpStatus).json(verdict);
   });
 
   // Update autonomous runtime settings (mode, interval, webhook URL, CALB toggles)
