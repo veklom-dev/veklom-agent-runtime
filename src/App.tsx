@@ -26,6 +26,13 @@ import AlertSystem from './components/AlertSystem';
 import LedgerViewer from './components/LedgerViewer';
 import CarbonController from './components/CarbonController';
 import GridSimulator from './components/GridSimulator';
+import { RuntimeEcosystemLanding } from './components/RuntimeEcosystemLanding';
+
+function isLocalRuntimeOrigin(): boolean {
+  if (typeof window === 'undefined') return false;
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+}
 import {
   Bot,
   Activity,
@@ -42,7 +49,7 @@ import {
 
 type TabKey = 'autonomy' | 'anomaly' | 'alerts' | 'ledger' | 'carbon' | 'pathfinder';
 
-function DashboardApp() {
+function DashboardApp({ onBackToEcosystem }: { onBackToEcosystem?: () => void }) {
   const [activeTab, setActiveTab] = useState<TabKey>('autonomy');
   const [snapshot, setSnapshot] = useState<AutonomySnapshot | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -75,7 +82,7 @@ function DashboardApp() {
             if (saved.contact) {
               setDesignatedContact(saved.contact);
             }
-            if (saved.config || saved.policies.length > 0 || saved.workers.length > 0) {
+            if ((saved.config || saved.policies.length > 0 || saved.workers.length > 0) && isLocalRuntimeOrigin()) {
               const res = await fetch('/api/autonomy/hydrate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -102,7 +109,7 @@ function DashboardApp() {
   }, []);
 
   const fetchSnapshot = useCallback(async () => {
-    if (inFlightRef.current || !mountedRef.current) return;
+    if (!isLocalRuntimeOrigin() || inFlightRef.current || !mountedRef.current) return;
     inFlightRef.current = true;
     const controller = new AbortController();
     abortRef.current = controller;
@@ -173,6 +180,7 @@ function DashboardApp() {
   }, [fetchSnapshot, scheduleNextPoll]);
 
   useEffect(() => {
+    if (!isLocalRuntimeOrigin()) return;
     mountedRef.current = true;
     void fetchSnapshot().finally(() => {
       scheduleNextPoll();
@@ -545,6 +553,15 @@ function DashboardApp() {
       <header className="border-b border-cyan-500/20 bg-[#0a0c14] sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3.5">
+            {onBackToEcosystem && (
+              <button
+                type="button"
+                onClick={onBackToEcosystem}
+                className="px-2.5 py-1.5 rounded border border-cyan-500/30 bg-cyan-950/30 hover:border-cyan-400 text-cyan-300 text-xs font-mono cursor-pointer"
+              >
+                ← Ecosystem
+              </button>
+            )}
             <div className="w-9 h-9 border border-cyan-400 flex items-center justify-center rotate-45 bg-cyan-950/40 shrink-0">
               <span className="-rotate-45 text-[10px] font-bold text-cyan-300 font-mono">OS</span>
             </div>
@@ -737,9 +754,14 @@ function DashboardApp() {
 }
 
 export default function App() {
+  const [showConsole, setShowConsole] = useState(false);
   return (
     <ErrorBoundary>
-      <DashboardApp />
+      {showConsole ? (
+        <DashboardApp onBackToEcosystem={() => setShowConsole(false)} />
+      ) : (
+        <RuntimeEcosystemLanding onOpenConsole={() => setShowConsole(true)} />
+      )}
     </ErrorBoundary>
   );
 }
