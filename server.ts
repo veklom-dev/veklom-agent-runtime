@@ -6,6 +6,7 @@ import { createServer as createViteServer } from "vite";
 import { AutonomyEngine } from "./server/autonomyEngine";
 import { clampString, safeEqual, sanitizeId } from "./server/security";
 import { NativeStateReceiptLedger, evaluateJobNativeStateAuthority } from "./src/nativeStateAuthorityGate";
+import { X402_PRICING_SCHEDULE, quoteX402FairUsage } from "./src/x402FairUsage";
 
 dotenv.config();
 dns.setDefaultResultOrder("ipv4first");
@@ -74,6 +75,16 @@ async function startServer() {
   app.post("/api/autonomy/native-state/verify", (req, res) => {
     const verdict = evaluateJobNativeStateAuthority(req.body, nativeStateLedger);
     res.status(verdict.httpStatus).json(verdict);
+  });
+
+  // VEKLOM x402 Fair-Usage Pricing & Quote endpoints
+  app.get("/api/x402/pricing", (_req, res) => {
+    res.json({ ok: true, ...X402_PRICING_SCHEDULE });
+  });
+
+  app.post("/api/x402/quote", (req, res) => {
+    const quote = quoteX402FairUsage(req.body || {});
+    res.status(quote.httpStatus).json(quote);
   });
 
   // Update autonomous runtime settings (mode, interval, webhook URL, CALB toggles)
