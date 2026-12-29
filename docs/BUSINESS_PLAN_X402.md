@@ -3,27 +3,31 @@
 > **Standard:** `veklom.x402.fair_usage.v1` + `veklom.native_state_governance.v1`  
 > **Entity:** Veklom Inc. (Federal CBCA Corporation, Canada)  
 > **Languages:** `en-CA` (Canadian English) & `fr-CA` (Québécois / OQLF)  
-> **Evidence Status:** Local verified benchmarks (`VERIFIED_LOCAL`); external audits & signing noted honestly below.
+> **Classification:** Engineering Evidence Baseline (`VERIFIED_LOCAL` — see [`ENGINEERING_EVIDENCE_BASELINE.md`](./ENGINEERING_EVIDENCE_BASELINE.md)); not an independent third-party certification.
 
 ---
 
 ## 1. Why This Is a No-Brainer ("Clamp, Don't Replace")
 
+**Positioning Proposition:** *VEKLOM is developing a portable governance layer that separates what an AI agent wants to do from what it is authorized to execute, while recording verifiable evidence of consequential actions — enforcing `Discoverable ≠ Authorized ≠ Executed ≠ Verified`.*
+
 Every team deploying AI agents today hits the same three walls:
-1. **Slow, expensive loops:** Full-AXTree/vision LLM agent steps average **8.7 seconds** and **73.6% CPU** per step locally (plus recurring API token spend).
-2. **Ambient authority & UI spoofing:** Unbound clicks and tool calls execute blindly against DOM spoofing, BID hijacking, Shadow DOM occlusion, and transparent clickjacking overlays.
+1. **Slow, expensive loops:** Full-AXTree/vision LLM agent steps averaged **8.7 seconds** and **73.6% CPU** per step in our offline MiniWoB++ baseline (plus recurring API token spend).
+2. **Ambient authority & tested UI-substitution vectors:** Unbound clicks and tool calls risk executing against DOM Node Spoofing, BID Hijacking, Shadow DOM Occlusion, and Transparent Visual Overlays — our 4 tested UI-substitution scenarios blocked (`8/8` probes) via state verification and fail-closed controls (not a universal immunity claim against all possible browser attacks).
 3. **Bill shock & rip-and-replace friction:** Security vendors charge per-seat retainers before a customer sees value—and force rewrites.
 
-### Measured Reality (HP ProBook 440 G8, 8 Logical CPUs, 16.9 GB RAM, Offline)
+### Measured Reality (16-Task Offline MiniWoB++ Evaluation — HP ProBook 440 G8, 8 Logical CPUs, 16.9 GB RAM)
 
 | Metric | Baseline (Full AXTree + Ollama `qwen3.5:4b`) | VEKLOM Approach B (CDP Delta + `RCPT-1316..1319` + `1425/1428`) | VEKLOM Approach C (Hybrid + `CDP_CLIPPED_ROI`) |
 |---|---:|---:|---:|
 | Task Completion (16 real MiniWoB++ tasks) | `11/16 (68.75%)` | **`16/16 (100.0%)`** | **`16/16 (100.0%)`** |
 | Observation Latency (`L_obs`) | `11.47 ms` | **`4.00 ms`** | **`5.30 ms`** |
-| End-to-End Latency (`L_e2e`) | `8,735.74 ms` | **`36.62 ms` (`238.55×` faster)** | **`42.68 ms` (`204.68×` faster)** |
+| End-to-End Latency (`L_e2e`) | `8,735.74 ms` | **`36.62 ms` (`238.55×` in this test)** | **`42.68 ms` (`204.68×` in this test)** |
 | Host CPU Utilization | `73.62%` | **`1.34%`** | **`1.49%`** |
-| Adversarial Substitution Blocking (`R_stale`) | `N/A` | **`100.0% (8/8 blocked)`** | **`100.0% (8/8 blocked)`** |
+| Tested UI-Substitution Scenarios (`R_stale`, 4 vectors) | `N/A` | **`100.0% (8/8 blocked)`** | **`100.0% (8/8 blocked)`** |
 | Tier-1 MiniWoB++ v5 | `4/5 (80.0%) / 82.14 s` | **`5/5 (100.0%) / 22.25 s` (`0` LLM calls)** | — |
+
+*Scope note: In VEKLOM's reported 16-task offline MiniWoB++ evaluation, its deterministic CDP-based approach achieved `36.62 ms` average end-to-end execution versus `8,735.74 ms` for the specified AXTree/Ollama baseline (`238.55×` under those test conditions). This is not a general-purpose speed guarantee across arbitrary websites or external benchmarks.*
 
 ### Day-1 ROI Math (Conservative)
 - A team running **50,000 agent actions/month** through cloud multimodal retries (`~$0.002–$0.01/step` wasted) burns **`$100–$500/month`** in avoidable tokens alone.
@@ -74,6 +78,12 @@ One canonical schema (`veklom.native_state_governance.v1`) sitting **on top of o
 
 ---
 
-## 5. Honest Evidence Boundaries & External Gates
-- **Completed Locally (`VERIFIED_LOCAL`):** 16/16 MiniWoB++ offline 3-way proof (`238.55×`), 5/5 Tier-1 v5 (`0` LLM calls), 9 directly intertwined repos, zero-dependency SDKs tested locally, deterministic packaging + `SBOM.cdx.json` + `SHA256SUMS.txt`.
-- **Not Yet Claimed / External Gates Open:** Independent third-party security audit; WorkArena/WebArena external environments (`EXTERNAL_ENV_NOT_INSTALLED`); DXGI/`dxcam` native capture (`dxgi_dxcam_installed: false`); Windows Trusted Signing EV certificate; multi-signer upgrade for canonical Base wallet custody.
+## 5. Honest Evidence Boundaries & Six Open External Gates
+- **Completed Locally (`VERIFIED_LOCAL`):** 16-task offline MiniWoB++ evaluation (`36.62 ms` vs `8,735.74 ms`, `238.55×` under those specified test conditions), `8/8` probes blocked across the 4 tested UI-substitution scenarios, `5/5` Tier-1 v5 (`0` LLM calls), `9` directly intertwined repos, zero-dependency SDKs tested locally + live loopback HTTP socket x402 integration tests, and deterministic packaging + `SBOM.cdx.json` + `SHA256SUMS.txt`.
+- **Six Remaining Non-Administrative External Validation Gates:**
+  1. **Independent third-party security testing / penetration audit.**
+  2. **External benchmark validation** (`WorkArena`/`WebArena` remain `EXTERNAL_ENV_NOT_INSTALLED`; DXGI/`dxcam` `dxgi_dxcam_installed: false`).
+  3. **Cross-platform execution evidence** (including completed green Apple macOS/Swift `swift test` CI and resolving `agent-in-a-box` `windows-msix-release.yml` Tauri WebView2 installer bundling failure).
+  4. **Live production x402 billing & settlement verification** on Base Mainnet (`eip155:8453`) with an independent facilitator and multi-signer wallet custody.
+  5. **Real external customer production deployment evidence.**
+  6. **Closure & verification of open security holds** (`HOLD_SECRET_ROTATION_OPEN`, e.g., Google Cloud Console restrictions on tracked `firebase-applet-config.json` files and `skies-by-veklom` prior-history key rotation sign-off).

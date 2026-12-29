@@ -22,10 +22,10 @@ jobs:
         with:
           go-version: '1.22'
       - uses: dtolnay/rust-toolchain@stable
-      - name: Install runtime deps & verify hardened x402 + native-state gate
+      - name: Install runtime deps & verify hardened x402 + HTTP integration + ISO + native-state gate
         run: |
           npm install --no-audit --no-fund
-          npx tsx --test src/x402FairUsage.test.ts src/x402FairUsage.adversarial.test.ts src/nativeStateAuthorityGate.test.ts
+          npx tsx --test src/x402FairUsage.test.ts src/x402FairUsage.adversarial.test.ts src/x402HttpIntegration.test.ts src/nativeStateAuthorityGate.test.ts src/isoProofreadingStigmergy.test.ts
           npm run lint
       - name: Verify zero-dep TS SDK & AI provider adapters
         run: node --test overlay/sdk/ts/veklomNativeState.test.mjs overlay/providers/adapters.test.mjs
@@ -53,8 +53,9 @@ jobs:
           rm -rf "$WORK"
 
   macos-acceptance:
-    name: macOS & Swift Acceptance (macos-latest)
-    runs-on: macos-latest
+    name: macOS & Swift Acceptance (macos-15)
+    runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -95,6 +96,11 @@ jobs:
         with:
           go-version: '1.22'
       - uses: dtolnay/rust-toolchain@stable
+      - name: Install runtime deps & run x402 HTTP + ISO tests on Windows
+        shell: pwsh
+        run: |
+          npm install --no-audit --no-fund
+          npx tsx --test src/x402FairUsage.test.ts src/x402FairUsage.adversarial.test.ts src/x402HttpIntegration.test.ts src/nativeStateAuthorityGate.test.ts src/isoProofreadingStigmergy.test.ts
       - name: Verify repro.ps1 (TS, Providers, Python, Go, SHA256SUMS, bit-exact rebuild)
         shell: pwsh
         run: ./overlay/repro/repro.ps1

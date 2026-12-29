@@ -1,12 +1,13 @@
 import express from "express";
 import path from "path";
 import dns from "dns";
+import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { AutonomyEngine } from "./server/autonomyEngine";
 import { clampString, safeEqual, sanitizeId } from "./server/security";
 import { NativeStateReceiptLedger, evaluateJobNativeStateAuthority } from "./src/nativeStateAuthorityGate";
-import { X402_PRICING_SCHEDULE, quoteX402FairUsage } from "./src/x402FairUsage";
+import { X402FairUsageMeter, X402_PRICING_SCHEDULE, quoteX402FairUsage } from "./src/x402FairUsage";
 import { hopfieldProofread } from "./src/isoProofreadingStigmergy";
 
 dotenv.config();
@@ -14,6 +15,41 @@ dns.setDefaultResultOrder("ipv4first");
 
 const engine = new AutonomyEngine();
 const nativeStateLedger = new NativeStateReceiptLedger();
+const defaultX402Meter = new X402FairUsageMeter();
+
+export function registerGovernanceRoutes(
+  app: express.Express,
+  deps?: { x402Meter?: X402FairUsageMeter; nativeStateLedger?: NativeStateReceiptLedger },
+) {
+  const ledger = deps?.nativeStateLedger ?? nativeStateLedger;
+  const x402Meter = deps?.x402Meter ?? defaultX402Meter;
+
+  // VEKLOM North-Star 6-Stage Native-State Governance verification (RCPT-1425..1428)
+  app.post("/api/autonomy/native-state/verify", (req, res) => {
+    const verdict = evaluateJobNativeStateAuthority(req.body, ledger);
+    res.status(verdict.httpStatus).json(verdict);
+  });
+
+  // VEKLOM x402 Fair-Usage Pricing, Quote & Live Metering endpoints
+  app.get("/api/x402/pricing", (_req, res) => {
+    res.json({ ok: true, ...X402_PRICING_SCHEDULE });
+  });
+
+  app.post("/api/x402/quote", (req, res) => {
+    const quote = quoteX402FairUsage(req.body || {});
+    res.status(quote.httpStatus).json(quote);
+  });
+
+  app.post("/api/x402/meter", (req, res) => {
+    const out = x402Meter.meter(req.body || {});
+    res.status(out.httpStatus).json(out);
+  });
+
+  app.post("/api/autonomy/iso/proofread", (req, res) => {
+    const out = hopfieldProofread(req.body || {});
+    res.status(out.httpStatus).json(out);
+  });
+}
 
 /**
  * Verifies external ingestion requests against FACTORY_API_KEY when set.
@@ -72,26 +108,7 @@ async function startServer() {
     res.json(snapshot);
   });
 
-  // VEKLOM North-Star 6-Stage Native-State Governance verification (RCPT-1425..1428)
-  app.post("/api/autonomy/native-state/verify", (req, res) => {
-    const verdict = evaluateJobNativeStateAuthority(req.body, nativeStateLedger);
-    res.status(verdict.httpStatus).json(verdict);
-  });
-
-  // VEKLOM x402 Fair-Usage Pricing & Quote endpoints
-  app.get("/api/x402/pricing", (_req, res) => {
-    res.json({ ok: true, ...X402_PRICING_SCHEDULE });
-  });
-
-  app.post("/api/x402/quote", (req, res) => {
-    const quote = quoteX402FairUsage(req.body || {});
-    res.status(quote.httpStatus).json(quote);
-  });
-
-  app.post("/api/autonomy/iso/proofread", (req, res) => {
-    const out = hopfieldProofread(req.body || {});
-    res.status(out.httpStatus).json(out);
-  });
+  registerGovernanceRoutes(app);
 
   // Update autonomous runtime settings (mode, interval, webhook URL, CALB toggles)
   app.post("/api/autonomy/config", (req, res) => {
@@ -400,4 +417,10 @@ async function startServer() {
   });
 }
 
-startServer();
+const isMainEntry =
+  typeof process.argv[1] === "string" &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isMainEntry) {
+  startServer();
+}

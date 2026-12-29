@@ -15,6 +15,8 @@
   [Manifest](./veklom.yaml)
 </div>
 
+> **Engineering Evidence Baseline:** See [`docs/ENGINEERING_EVIDENCE_BASELINE.md`](./docs/ENGINEERING_EVIDENCE_BASELINE.md) for scoped test conditions, live HTTP x402 verification steps, raw artifact digests, and the 6 remaining external validation gates.
+
 ---
 
 ## 01. Corporate & Product Identity
