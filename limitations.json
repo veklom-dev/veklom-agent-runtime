@@ -1,0 +1,28 @@
+{
+  "schema": "VGS-004",
+  "version": "1.0.0-draft",
+  "product_id": "VKLM-AAR-001",
+  "limitations": [
+    {
+      "id": "VKLM-LIM-001",
+      "description": "Verification build/lint/test results are pending completion of automated checks.",
+      "impact": "Runtime compilation and end-to-end behavior are not yet independently verified.",
+      "mitigation": "Run npm install, npm run lint, and npm run build.",
+      "status": "OPEN"
+    },
+    {
+      "id": "VKLM-LIM-002",
+      "description": "Carbon intensity regions report unavailable without ELECTRICITY_MAPS_API_KEY.",
+      "impact": "Live carbon-aware scheduling has no real readings until configured.",
+      "mitigation": "Set ELECTRICITY_MAPS_API_KEY in the server environment.",
+      "status": "OPEN"
+    },
+    {
+      "id": "VKLM-LIM-003",
+      "description": "src/components/GridSimulator.tsx remains in the frontend codebase.",
+      "impact": "Contains a client-side route simulation component not backed by live distributed compute.",
+      "mitigation": "Review and remove or isolate if required by zero-simulation policy.",
+      "status": "OPEN"
+    }
+  ]
+}

@@ -1,0 +1,532 @@
+# ============================================================
+# VEKLOM CORPORATE REPOSITORY MANIFEST
+# Standard: VGS-004
+# Schema Version: 1.0.0-draft
+#
+# Purpose:
+#   Corporate identity, product discovery, technical evidence,
+#   IP boundaries, licensing, governance, and commercial access.
+#
+# IMPORTANT:
+#   This manifest is descriptive, not an authorization token.
+#   It must never contain credentials or confidential IP.
+# ============================================================
+
+schema:
+  id: "VGS-004"
+  version: "1.0.0-draft"
+  manifest_type: "corporate-product"
+  visibility: "public"
+  validation_status: "PENDING"
+  last_reviewed: "2026-12-28"
+
+# ------------------------------------------------------------
+# 01. CORPORATE IDENTITY
+# ------------------------------------------------------------
+
+organization:
+  legal_name: "Veklom Inc."
+  brand_name: "VEKLOM"
+  jurisdiction: "CA"
+  province: "ON"
+  governing_statute: "Canada Business Corporations Act"
+
+  incorporation:
+    status: "REPORTED"
+    corporation_number: "1846466-9"
+    verification_status: "PENDING"
+    evidence_reference: "CBCA #1846466-9"
+
+  website: "https://veklom.com"
+  tagline: "Where Cloud Meets Its Private Side."
+
+  government_affiliation:
+    claimed: false
+    endorsement_claimed: false
+
+# ------------------------------------------------------------
+# 02. PRODUCT IDENTITY
+# ------------------------------------------------------------
+
+product:
+  id: "VKLM-AAR-001"
+  name: "Veklom Agent Authority Runtime"
+  slug: "veklom-agent-authority-runtime"
+  division: "Governed Execution & Autonomy"
+
+  category: "Agent Authority & Telemetry Runtime"
+  summary: "Control plane dashboard and Express runtime for statistical anomaly detection (exact F-test), SSRF-safe outbound alerting, hash-chained audit logging, and autonomous worker job queueing."
+
+  description: >
+    Veklom Agent Authority Runtime provides a TypeScript/Express control plane
+    and React dashboard for monitoring agent worker heartbeats, ingesting live
+    KPI telemetry evaluated with an exact F-distribution variance test, logging
+    events into a SHA-256 hash-chained audit ledger, and dispatching SSRF-safe
+    outbound webhooks. Simulated/mock data paths (static carbon baselines,
+    seeded metric histories, internal mock webhook receiver, and random progress)
+    have been removed. Capabilities remain unverified until dependencies are
+    installed and automated build/lint/test checks pass.
+
+  version: "0.0.0"
+  development_status: "EXPERIMENTAL"
+  commercial_status: "RESEARCH"
+
+  canonical_url: null
+  documentation_url: null
+
+  audiences:
+    - "DEVELOPERS"
+    - "ENTERPRISE_EVALUATORS"
+
+  intended_use_cases:
+    - "Agent worker heartbeat and job queue management"
+    - "Live telemetry ingestion with F-distribution variance anomaly detection"
+    - "SHA-256 hash-chained audit event logging"
+    - "SSRF-protected outbound webhook alert dispatch"
+  excluded_use_cases:
+    - "Production deployment without authentication/API key configuration and verification"
+    - "Claimed regulatory compliance or independent security certification"
+
+# ------------------------------------------------------------
+# 03. REPOSITORY CLASSIFICATION
+# ------------------------------------------------------------
+
+repository:
+  id: "VKLM-REPO-AAR-001"
+  name: "veklom-agent-runtime"
+  url: "https://github.com/veklom-dev/veklom-agent-runtime"
+
+  classification: "SOURCE"
+  visibility: "PRIVATE"
+
+  implementation_access: "RESTRICTED"
+
+  source_code_included: true
+  binaries_included: false
+
+  default_branch: "main"
+
+  documentation:
+    readme: "README.md"
+    architecture: "docs/ARCHITECTURE.md"
+    limitations: "docs/KNOWN_LIMITATIONS.md"
+    reproducibility: "docs/REPRODUCIBILITY.md"
+    evidence_register: "docs/EVIDENCE_REGISTER.md"
+
+# ------------------------------------------------------------
+# 04. CAPABILITIES
+# ------------------------------------------------------------
+
+capabilities:
+  registry: "capabilities.json"
+
+  entries:
+    - id: "VKLM-CAP-001"
+      name: "Exact F-Distribution Variance Anomaly Detection"
+      description: "Computes exact upper-tail p-values and critical values using Lanczos log-gamma and Lentz continued fraction for the regularized incomplete beta function."
+      status: "IMPLEMENTED"
+      evidence_ids: []
+      supported_versions: []
+      supported_environments: []
+      falsification_condition: >
+        Computed F-statistic, F-critical, or p-value deviates from reference
+        statistical tables for the same sample variance, baseline variance,
+        and degrees of freedom.
+      last_verified: null
+
+    - id: "VKLM-CAP-002"
+      name: "SHA-256 Hash-Chained Audit Ledger"
+      description: "Links sequential ledger records via prevHash and verifies chain integrity by recomputing SHA-256 digests over canonical payloads."
+      status: "IMPLEMENTED"
+      evidence_ids: []
+      supported_versions: []
+      supported_environments: []
+      falsification_condition: >
+        Tampering with any entry payload or prevHash linkage is not detected
+        by verifyLedgerChain().
+      last_verified: null
+
+    - id: "VKLM-CAP-003"
+      name: "SSRF-Safe Outbound Webhook Dispatcher"
+      description: "Validates outbound webhook targets against private/loopback/link-local IP ranges and DNS resolution before dispatching HTTP requests."
+      status: "IMPLEMENTED"
+      evidence_ids: []
+      supported_versions: []
+      supported_environments: []
+      falsification_condition: >
+        A webhook request is sent to a loopback, private, link-local, or
+        metadata IP address or a hostname resolving to one.
+      last_verified: null
+
+# ------------------------------------------------------------
+# 05. LIMITATIONS
+# ------------------------------------------------------------
+
+limitations:
+  registry: "limitations.json"
+
+  entries:
+    - id: "VKLM-LIM-001"
+      description: "Dependencies (node_modules) are not yet installed and build/lint/tests have not been executed in the current cleaned state."
+      impact: "Runtime compilation and end-to-end behavior are unverified."
+      mitigation: "Run npm install, npm run lint, and npm run build."
+      status: "OPEN"
+      last_reviewed: "2026-12-28"
+
+    - id: "VKLM-LIM-002"
+      description: "Carbon intensity regions report unavailable until ELECTRICITY_MAPS_API_KEY is configured."
+      impact: "Live carbon-aware scheduling has no real readings without an API key."
+      mitigation: "Configure ELECTRICITY_MAPS_API_KEY in the server environment."
+      status: "OPEN"
+      last_reviewed: "2026-12-28"
+
+    - id: "VKLM-LIM-003"
+      description: "GridSimulator.tsx remains in the frontend codebase as a client-side route simulation component."
+      impact: "Contains simulated routing UI that is not backed by live distributed compute."
+      mitigation: "Review and remove or isolate if zero-simulation policy requires removal."
+      status: "OPEN"
+      last_reviewed: "2026-12-28"
+
+# ------------------------------------------------------------
+# 06. TECHNICAL ARCHITECTURE
+# ------------------------------------------------------------
+
+architecture:
+  public_documentation: "docs/ARCHITECTURE.md"
+
+  components:
+    - "Express Control Plane Server (server.ts)"
+    - "Autonomy Engine (server/autonomyEngine.ts)"
+    - "Exact F-Test Statistics (server/stats.ts)"
+    - "SHA-256 Ledger Crypto (server/ledgerCrypto.ts)"
+    - "SSRF & Auth Security Helpers (server/security.ts)"
+    - "React 19 Operator Dashboard (src/)"
+
+  interfaces:
+    public:
+      - "/api/health"
+      - "/api/autonomy/state"
+    authenticated:
+      - "/api/ingest/telemetry"
+      - "/api/ingest/heartbeat"
+      - "/api/ingest/event"
+      - "/api/ingest/job"
+      - "/api/jobs/claim"
+      - "/api/jobs/:jobId/complete"
+      - "/api/jobs/:jobId/fail"
+    restricted: []
+
+  trust_boundaries:
+    documented: true
+    reference: "security_spec.md"
+
+  external_dependencies:
+    - "Node.js / Express"
+    - "React / Vite / Tailwind CSS"
+    - "Firebase (optional cloud sync)"
+    - "@google/genai (optional, requires GEMINI_API_KEY)"
+    - "Electricity Maps API (optional, requires ELECTRICITY_MAPS_API_KEY)"
+
+  deployment:
+    supported_operating_systems: []
+    supported_architectures: []
+    container_required: null
+    minimum_memory_gb: null
+    minimum_storage_gb: null
+
+# ------------------------------------------------------------
+# 07. DOWNLOADS & INSTALLATION
+# ------------------------------------------------------------
+
+distribution:
+  availability: "NOT_PUBLISHED"
+  official_download_url: null
+  release_page: null
+  installation_guide: "README.md#08-installation--downloads"
+  quick_start_verified: false
+  supported_package_formats: []
+
+  integrity:
+    sha256_available: false
+    signed_artifacts: false
+    provenance_available: false
+    sbom_available: false
+
+# ------------------------------------------------------------
+# 08. REPRODUCIBILITY & EVIDENCE
+# ------------------------------------------------------------
+
+verification:
+  overall_status: "PENDING"
+
+  reproducibility:
+    documented: false
+    independently_reproduced: false
+    instructions: "docs/REPRODUCIBILITY.md"
+
+  evidence_registry: "evidence.json"
+  evidence: []
+
+  ci:
+    provider: null
+    workflow_reference: null
+    last_successful_run: null
+
+# ------------------------------------------------------------
+# 09. SECURITY & PRIVACY
+# ------------------------------------------------------------
+
+security:
+  policy: "SECURITY.md"
+  threat_model: "docs/THREAT_MODEL.md"
+
+  vulnerability_reporting:
+    method: "PRIVATE_DISCLOSURE"
+    contact_url: null
+
+  controls:
+    authentication_documented: true
+    authorization_documented: false
+    audit_logging_documented: true
+    dependency_review_enabled: false
+    secret_scanning_enabled: false
+
+  certifications:
+    claimed: []
+
+privacy:
+  policy_url: null
+  personal_data_processed: null
+  data_residency_claimed: false
+  storage_regions: []
+  retention_policy_documented: false
+  deletion_policy_documented: false
+
+  regulatory_references:
+    - framework: "PIPEDA"
+      status: "DESIGN_CONSIDERATION"
+    - framework: "Quebec Law 25"
+      status: "DESIGN_CONSIDERATION"
+
+  compliance_certification_claimed: false
+
+# ------------------------------------------------------------
+# 10. INTELLECTUAL PROPERTY
+# ------------------------------------------------------------
+
+intellectual_property:
+  portfolio_classification: "VEKLOM_TECHNOLOGY_PORTFOLIO"
+  ownership_status: "PENDING_VERIFICATION"
+
+  chain_of_title:
+    verified: false
+    confidential_record_reference: null
+
+  patents:
+    status: "NOT_DECLARED"
+    public_references: []
+
+  trademarks:
+    registration_claimed: false
+    public_references: []
+
+  third_party_rights:
+    reviewed: false
+    notices_file: "NOTICE.md"
+
+  disclosure:
+    public_summary_allowed: true
+    confidential_material_included: false
+
+# ------------------------------------------------------------
+# 11. LICENSING
+# ------------------------------------------------------------
+
+licensing:
+  license_status: "PENDING_REVIEW"
+  license_identifier: null
+  license_file: "LICENSE"
+  open_source: null
+  commercial_license_available: null
+  commercial_contact_url: null
+  third_party_notices: "NOTICE.md"
+  rights_granted_by_manifest: false
+
+# ------------------------------------------------------------
+# 12. COMMERCIAL DISCOVERY
+# ------------------------------------------------------------
+
+commercial:
+  availability: "RESEARCH"
+  intended_markets: []
+  commercial_use_cases: []
+
+  evaluation_program:
+    available: false
+    application_url: null
+
+  partnerships:
+    inquiries_accepted: false
+    contact_url: null
+
+  procurement:
+    documentation_available: false
+    contact_url: null
+
+  machine_to_machine:
+    discovery_enabled: true
+    transactions_enabled: false
+    public_catalog_url: null
+    authorized_api_url: null
+    authentication_required: true
+    execution_authority_granted: false
+
+# ------------------------------------------------------------
+# 13. SEARCH & AI DISCOVERY
+# ------------------------------------------------------------
+
+discovery:
+  canonical_name: "VEKLOM Agent Authority Runtime"
+  canonical_description: >
+    Control plane dashboard and Express runtime for statistical anomaly
+    detection (exact F-test), SSRF-safe outbound alerting, hash-chained
+    audit logging, and autonomous worker job queueing.
+  keywords:
+    - "agent-authority"
+    - "anomaly-detection"
+    - "f-distribution"
+    - "audit-ledger"
+    - "veklom"
+  technical_categories:
+    - "Autonomous Agent Control Plane"
+    - "Observability & Statistical Monitoring"
+  authoritative_sources:
+    - "https://veklom.com"
+
+  structured_data:
+    schema_org_type: "SoftwareApplication"
+    published: false
+    url: null
+
+  ai_discovery:
+    public_metadata_available: true
+    automated_retrieval_permitted: true
+    recommendation_priority_claimed: false
+    ranking_guaranteed: false
+
+  indexing:
+    search_console_verified: false
+    canonical_page_indexed: null
+
+# ------------------------------------------------------------
+# 14. GOVERNANCE
+# ------------------------------------------------------------
+
+governance:
+  corporate_standard: "VGS-004"
+  compliance_level: "DRAFT"
+  repository_owner: "veklom-dev"
+  technical_maintainer: "anthony@veklom.com"
+  release_authority: null
+
+  required_documents:
+    - "README.md"
+    - "LICENSE"
+    - "NOTICE.md"
+    - "SECURITY.md"
+    - "CONTRIBUTING.md"
+    - "SUPPORT.md"
+    - "CHANGELOG.md"
+    - "docs/ARCHITECTURE.md"
+    - "docs/KNOWN_LIMITATIONS.md"
+    - "docs/REPRODUCIBILITY.md"
+    - "docs/EVIDENCE_REGISTER.md"
+
+  automated_checks:
+    schema_validation: false
+    documentation_validation: false
+    link_validation: false
+    evidence_validation: false
+    license_validation: false
+
+  approvals:
+    technical: "PENDING"
+    security: "PENDING"
+    legal: "PENDING"
+    corporate: "PENDING"
+
+# ------------------------------------------------------------
+# 15. ROADMAP
+# ------------------------------------------------------------
+
+roadmap:
+  public_document: null
+  released: []
+  in_progress:
+    - "Remove remaining falsified/simulated paths and verify build"
+    - "Publish repository to github.com/veklom-dev/veklom-agent-runtime"
+  planned:
+    - "Add JSON Schema validator and GitHub Actions VGS-004 compliance gate"
+  commitments_guaranteed: false
+
+# ------------------------------------------------------------
+# 16. SUPPORT & CONTRIBUTIONS
+# ------------------------------------------------------------
+
+support:
+  documentation: "docs/INDEX.md"
+  support_policy: "SUPPORT.md"
+  issue_tracker: null
+  public_contact_url: null
+
+contributions:
+  policy: "CONTRIBUTING.md"
+  accepting_contributions: false
+  contributor_ip_terms_reviewed: false
+
+# ------------------------------------------------------------
+# 17. FEDERAL INCORPORATION DISCLAIMER
+# ------------------------------------------------------------
+
+legal:
+  incorporation_disclaimer: >
+    Federal incorporation under the Canada Business
+    Corporations Act does not constitute Government
+    of Canada endorsement, regulatory certification,
+    patent protection, trademark registration,
+    automatic intellectual property assignment,
+    or a guarantee of technical or commercial
+    performance.
+  government_endorsement_claimed: false
+  regulatory_certification_claimed: false
+  legal_advice_provided: false
+
+  copyright:
+    year: 2026
+    verified_rights_holder: null
+    notice: "Copyright ownership pending verification."
+
+  applicable_license: "LICENSE"
+  disclaimer_review_status: "PENDING_COUNSEL_REVIEW"
+
+# ------------------------------------------------------------
+# 18. MANIFEST INTEGRITY
+# ------------------------------------------------------------
+
+manifest:
+  version: "1.0.0-draft"
+  generated_at: "2026-12-28"
+  updated_at: "2026-12-28"
+  source_of_truth: "CORPORATE_REGISTRY"
+  approved_for_publication: false
+
+  validation:
+    schema_passed: false
+    links_passed: false
+    claims_passed: false
+    ip_review_passed: false
+    security_review_passed: false
+
+# ============================================================
+# END OF VGS-004 MANIFEST
+# ============================================================

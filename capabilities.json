@@ -1,0 +1,47 @@
+{
+  "schema": "VGS-004",
+  "version": "1.0.0-draft",
+  "product_id": "VKLM-AAR-001",
+  "capabilities": [
+    {
+      "id": "VKLM-AAR-001",
+      "name": "Exact F-Distribution Variance Anomaly Detection",
+      "module": "server/stats.ts",
+      "status": "IMPLEMENTED",
+      "evidence_ids": [],
+      "falsification_condition": "Computed F-statistic, F-critical, or p-value deviates from reference statistical tables for identical inputs."
+    },
+    {
+      "id": "VKLM-AAR-002",
+      "name": "SHA-256 Hash-Chained Audit Ledger",
+      "module": "server/ledgerCrypto.ts",
+      "status": "IMPLEMENTED",
+      "evidence_ids": [],
+      "falsification_condition": "Modifying any entry payload or prevHash linkage is not detected by verifyLedgerChain()."
+    },
+    {
+      "id": "VKLM-AAR-003",
+      "name": "SSRF-Safe Outbound Webhook Dispatcher",
+      "module": "server/security.ts",
+      "status": "IMPLEMENTED",
+      "evidence_ids": [],
+      "falsification_condition": "An outbound request is sent to a loopback, private, link-local, or metadata IP address."
+    },
+    {
+      "id": "VKLM-AAR-004",
+      "name": "Autonomous Worker Heartbeat & Job Queue",
+      "module": "server/autonomyEngine.ts",
+      "status": "IMPLEMENTED",
+      "evidence_ids": [],
+      "falsification_condition": "Job state transitions or lease expirations fail to persist or update queue counts accurately."
+    },
+    {
+      "id": "VKLM-AAR-005",
+      "name": "Live Carbon Intensity Scheduling",
+      "module": "server/autonomyEngine.ts",
+      "status": "EXPERIMENTAL",
+      "evidence_ids": [],
+      "falsification_condition": "Carbon regions report synthetic values when ELECTRICITY_MAPS_API_KEY is unset."
+    }
+  ]
+}

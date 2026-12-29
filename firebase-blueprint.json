@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "Worker": {
+      "title": "Worker",
+      "description": "An autonomous AI factory worker or agent registered in the control plane.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["Orchestrator", "Execution", "Validator", "Renderer", "Publisher"] },
+        "status": { "type": "string", "enum": ["idle", "active", "paused", "warning", "offline"] },
+        "currentTask": { "type": "string", "maxLength": 240 },
+        "progress": { "type": "number" },
+        "energyUsedMj": { "type": "number" },
+        "costUsd": { "type": "number" },
+        "lastHeartbeatIso": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "name", "role", "status", "currentTask", "progress", "energyUsedMj", "costUsd", "lastHeartbeatIso", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Metric": {
+      "title": "Metric",
+      "description": "A factory KPI metric monitored by exact F-distribution variance testing.",
+      "type": "object",
+      "properties": {
+        "metricId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "category": { "type": "string", "enum": ["reliability", "latency", "cost", "quality", "system"] },
+        "baselineVariance": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "alpha": { "type": "number" },
+        "state": { "type": "string", "enum": ["healthy", "warning", "anomaly"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["metricId", "name", "unit", "category", "baselineVariance", "currentValue", "alpha", "state", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Policy": {
+      "title": "Policy",
+      "description": "An autonomous remediation rule executed when an anomaly or outage occurs.",
+      "type": "object",
+      "properties": {
+        "policyId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "metricName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "triggerState": { "type": "string", "enum": ["warning", "anomaly", "offline"] },
+        "actionType": { "type": "string", "enum": ["webhook", "pause_worker", "ai_triage", "log_only"] },
+        "targetWorkerId": { "type": "string", "maxLength": 64 },
+        "cooldownSeconds": { "type": "number" },
+        "enabled": { "type": "boolean" },
+        "triggerCount": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["policyId", "name", "metricName", "triggerState", "actionType", "cooldownSeconds", "enabled", "triggerCount", "ownerId", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "An immutable SHA-256 hash-chained audit record for verifiable autonomy.",
+      "type": "object",
+      "properties": {
+        "sequence": { "type": "number" },
+        "eventType": { "type": "string", "enum": ["IDENTITY", "AUTHORITY", "EXECUTION", "PROOF", "AUTONOMY"] },
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "memo": { "type": "string", "maxLength": 1000 },
+        "prevHash": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "entryHash": { "type": "string", "minLength": 64, "maxLength": 64 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sequence", "eventType", "agentId", "action", "memo", "prevHash", "entryHash", "ownerId", "createdAt"]
+    },
+    "Incident": {
+      "title": "Incident",
+      "description": "A statistically verified anomaly or worker outage managed by the runtime.",
+      "type": "object",
+      "properties": {
+        "incidentId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "metricName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "severity": { "type": "string", "enum": ["warning", "critical"] },
+        "status": { "type": "string", "enum": ["open", "triaged", "mitigated", "resolved"] },
+        "fStat": { "type": "number" },
+        "fCritical": { "type": "number" },
+        "pValue": { "type": "number" },
+        "description": { "type": "string", "maxLength": 600 },
+        "aiDiagnosis": { "type": "string", "maxLength": 2000 },
+        "autoActionTaken": { "type": "string", "maxLength": 300 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["incidentId", "metricName", "severity", "status", "fStat", "fCritical", "pValue", "description", "ownerId", "createdAt", "updatedAt"]
+    },
+    "RuntimeSettings": {
+      "title": "RuntimeSettings",
+      "description": "Per-user autonomous runtime configuration and alert routing settings.",
+      "type": "object",
+      "properties": {
+        "autonomyEnabled": { "type": "boolean" },
+        "autonomyMode": { "type": "string", "enum": ["monitor", "auto_remediate", "full_autonomous"] },
+        "heartbeatIntervalSec": { "type": "number" },
+        "webhookUrl": { "type": "string", "maxLength": 500 },
+        "calbEnabled": { "type": "boolean" },
+        "deferrableEnabled": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["autonomyEnabled", "autonomyMode", "heartbeatIntervalSec", "webhookUrl", "calbEnabled", "deferrableEnabled", "ownerId", "createdAt", "updatedAt"]
+    },
+    "UserContact": {
+      "title": "UserContact",
+      "description": "Isolated private alert contact information (PII) accessible strictly by owner.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "contact": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "channelType": { "type": "string", "enum": ["email", "sms", "slack"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contact", "channelType", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workers/{workerId}": {
+      "schema": { "$ref": "#/entities/Worker" },
+      "description": "Registered AI factory workers scoped to the authenticated owner."
+    },
+    "/users/{userId}/metrics/{metricId}": {
+      "schema": { "$ref": "#/entities/Metric" },
+      "description": "Monitored KPI metrics and learned baseline variance statistics."
+    },
+    "/users/{userId}/policies/{policyId}": {
+      "schema": { "$ref": "#/entities/Policy" },
+      "description": "Autonomous remediation rules executed on anomaly or offline transitions."
+    },
+    "/users/{userId}/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable SHA-256 hash-chained audit ledger records."
+    },
+    "/users/{userId}/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/Incident" },
+      "description": "Detected anomaly and outage incidents with terminal lock on resolution."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RuntimeSettings" },
+      "description": "Autonomous control plane settings (non-PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserContact" },
+      "description": "Isolated PII contact records accessible exclusively by the owner."
+    }
+  }
+}

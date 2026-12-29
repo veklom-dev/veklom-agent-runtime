@@ -1,0 +1,356 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared hardened primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShortId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isHex64(val) {
+      return val is string && val.size() == 64 && val.matches('^[a-fA-F0-9]+$');
+    }
+
+    // ---- Entity Validation Blueprints (verbatim from firebase-blueprint.json) ----
+
+    function isValidWorker(data, userId) {
+      return data.keys().hasAll([
+          'workerId', 'name', 'role', 'status', 'currentTask',
+          'progress', 'energyUsedMj', 'costUsd', 'lastHeartbeatIso',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workerId', 'name', 'role', 'status', 'currentTask',
+          'progress', 'energyUsedMj', 'costUsd', 'lastHeartbeatIso',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.workerId)
+        && isStr(data.name, 1, 100)
+        && data.role in ['Orchestrator', 'Execution', 'Validator', 'Renderer', 'Publisher']
+        && data.status in ['idle', 'active', 'paused', 'warning', 'offline']
+        && isStr(data.currentTask, 0, 240)
+        && data.progress is number && data.progress >= 0 && data.progress <= 100
+        && data.energyUsedMj is number && data.energyUsedMj >= 0
+        && data.costUsd is number && data.costUsd >= 0
+        && isStr(data.lastHeartbeatIso, 0, 40)
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMetric(data, userId) {
+      return data.keys().hasAll([
+          'metricId', 'name', 'unit', 'category', 'baselineVariance',
+          'currentValue', 'alpha', 'state', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'metricId', 'name', 'unit', 'category', 'baselineVariance',
+          'currentValue', 'alpha', 'state', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.metricId)
+        && isStr(data.name, 1, 100)
+        && isStr(data.unit, 1, 24)
+        && data.category in ['reliability', 'latency', 'cost', 'quality', 'system']
+        && data.baselineVariance is number && data.baselineVariance > 0
+        && data.currentValue is number
+        && data.alpha is number && data.alpha > 0 && data.alpha < 1
+        && data.state in ['healthy', 'warning', 'anomaly']
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPolicy(data, userId) {
+      return data.keys().hasAll([
+          'policyId', 'name', 'metricName', 'triggerState', 'actionType',
+          'cooldownSeconds', 'enabled', 'triggerCount',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'policyId', 'name', 'metricName', 'triggerState', 'actionType',
+          'targetWorkerId', 'cooldownSeconds', 'enabled', 'triggerCount',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.policyId)
+        && isStr(data.name, 1, 100)
+        && isStr(data.metricName, 1, 100)
+        && data.triggerState in ['warning', 'anomaly', 'offline']
+        && data.actionType in ['webhook', 'pause_worker', 'ai_triage', 'log_only']
+        && (!('targetWorkerId' in data) || isStr(data.targetWorkerId, 0, 64))
+        && data.cooldownSeconds is number && data.cooldownSeconds >= 5 && data.cooldownSeconds <= 86400
+        && data.enabled is bool
+        && data.triggerCount is number && data.triggerCount >= 0
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLedgerEntry(data, userId) {
+      return data.keys().hasAll([
+          'sequence', 'eventType', 'agentId', 'action', 'memo',
+          'prevHash', 'entryHash', 'ownerId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'sequence', 'eventType', 'agentId', 'action', 'memo',
+          'prevHash', 'entryHash', 'ownerId', 'createdAt'
+        ])
+        && data.sequence is number && data.sequence >= 1
+        && data.eventType in ['IDENTITY', 'AUTHORITY', 'EXECUTION', 'PROOF', 'AUTONOMY']
+        && isStr(data.agentId, 1, 64)
+        && isStr(data.action, 1, 200)
+        && isStr(data.memo, 0, 1000)
+        && isStr(data.prevHash, 1, 64)
+        && isHex64(data.entryHash)
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp;
+    }
+
+    function isValidIncident(data, userId) {
+      return data.keys().hasAll([
+          'incidentId', 'metricName', 'severity', 'status',
+          'fStat', 'fCritical', 'pValue', 'description',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'incidentId', 'metricName', 'severity', 'status',
+          'fStat', 'fCritical', 'pValue', 'description',
+          'aiDiagnosis', 'autoActionTaken',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.incidentId)
+        && isStr(data.metricName, 1, 100)
+        && data.severity in ['warning', 'critical']
+        && data.status in ['open', 'triaged', 'mitigated', 'resolved']
+        && data.fStat is number && data.fStat >= 0
+        && data.fCritical is number && data.fCritical > 0
+        && data.pValue is number && data.pValue >= 0 && data.pValue <= 1
+        && isStr(data.description, 0, 600)
+        && (!('aiDiagnosis' in data) || isStr(data.aiDiagnosis, 0, 2000))
+        && (!('autoActionTaken' in data) || isStr(data.autoActionTaken, 0, 300))
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRuntimeSettings(data, userId) {
+      return data.keys().hasAll([
+          'autonomyEnabled', 'autonomyMode', 'heartbeatIntervalSec',
+          'webhookUrl', 'calbEnabled', 'deferrableEnabled',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'autonomyEnabled', 'autonomyMode', 'heartbeatIntervalSec',
+          'webhookUrl', 'calbEnabled', 'deferrableEnabled',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.autonomyEnabled is bool
+        && data.autonomyMode in ['monitor', 'auto_remediate', 'full_autonomous']
+        && data.heartbeatIntervalSec is number && data.heartbeatIntervalSec >= 5 && data.heartbeatIntervalSec <= 3600
+        && isStr(data.webhookUrl, 0, 500)
+        && data.calbEnabled is bool
+        && data.deferrableEnabled is bool
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserContact(data, userId) {
+      return data.keys().hasAll([
+          'name', 'contact', 'channelType', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'contact', 'channelType', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.name, 1, 100)
+        && isStr(data.contact, 1, 200)
+        && data.channelType in ['email', 'sms', 'slack']
+        && isStr(data.ownerId, 1, 128) && data.ownerId == userId
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Scoped User Subcollections ----
+    match /users/{userId} {
+
+      match /workers/{workerId} {
+        allow get: if isOwner(userId) && isValidId(workerId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(workerId)
+          && isValidWorker(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(workerId)
+          && isValidWorker(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().workerId == existing().workerId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'currentTask', 'progress', 'energyUsedMj', 'costUsd', 'lastHeartbeatIso', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'status', 'currentTask', 'progress', 'energyUsedMj', 'costUsd', 'lastHeartbeatIso', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(workerId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /metrics/{metricId} {
+        allow get: if isOwner(userId) && isValidId(metricId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(metricId)
+          && isValidMetric(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(metricId)
+          && isValidMetric(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().metricId == existing().metricId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['baselineVariance', 'currentValue', 'state', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'unit', 'category', 'baselineVariance', 'alpha', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(metricId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /policies/{policyId} {
+        allow get: if isOwner(userId) && isValidId(policyId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(policyId)
+          && isValidPolicy(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(policyId)
+          && isValidPolicy(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().policyId == existing().policyId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['triggerCount', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'metricName', 'triggerState', 'actionType', 'targetWorkerId', 'cooldownSeconds', 'enabled', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(policyId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Append-only SHA-256 hash-chained audit ledger
+      match /ledger/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(entryId)
+          && isValidLedgerEntry(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // Incidents with terminal lock once status == 'resolved'
+      match /incidents/{incidentId} {
+        allow get: if isOwner(userId) && isValidId(incidentId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(incidentId)
+          && isValidIncident(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(incidentId)
+          && isValidIncident(incoming(), userId)
+          && existing().status != 'resolved'
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().incidentId == existing().incidentId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'aiDiagnosis', 'autoActionTaken', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+
+      // Non-PII runtime settings
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(settingId)
+          && isValidRuntimeSettings(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(settingId)
+          && isValidRuntimeSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'autonomyEnabled', 'autonomyMode', 'heartbeatIntervalSec',
+            'webhookUrl', 'calbEnabled', 'deferrableEnabled', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // Isolated PII contact details
+      match /private/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(docId)
+          && isValidUserContact(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(docId)
+          && isValidUserContact(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'contact', 'channelType', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(docId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
