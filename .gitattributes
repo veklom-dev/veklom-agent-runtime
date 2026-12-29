@@ -1,0 +1,3 @@
+overlay/** text eol=lf
+overlay/repro/packages/*.tgz binary
+overlay/repro/packages/*.tar.gz binary

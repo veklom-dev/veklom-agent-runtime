@@ -1,0 +1,102 @@
+name: VEKLOM External Release Acceptance (3-OS)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  linux-acceptance:
+    name: Linux Acceptance (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install runtime deps & verify hardened x402 + native-state gate
+        run: |
+          npm install --no-audit --no-fund
+          npx tsx --test src/x402FairUsage.test.ts src/x402FairUsage.adversarial.test.ts src/nativeStateAuthorityGate.test.ts
+          npm run lint
+      - name: Verify zero-dep TS SDK & AI provider adapters
+        run: node --test overlay/sdk/ts/veklomNativeState.test.mjs overlay/providers/adapters.test.mjs
+      - name: Verify zero-dep Python SDK
+        run: python3 -m unittest discover -s overlay/sdk/python -v
+      - name: Verify zero-dep Go SDK
+        run: cd overlay/sdk/go && go test -v ./...
+      - name: Verify zero-dep Rust SDK (cargo test)
+        run: cd overlay/sdk/rust && cargo test --offline
+      - name: Verify bit-for-bit deterministic package rebuild
+        run: python3 overlay/repro/build_repro_packages.py --verify
+      - name: Verify SHA256SUMS.txt
+        run: cd overlay && sha256sum -c repro/SHA256SUMS.txt
+      - name: Isolated npm & Python package install smoke tests
+        run: |
+          set -euo pipefail
+          WORK=$(mktemp -d)
+          TGZ="$(pwd)/overlay/repro/packages/veklom-native-state-overlay-1.2.0.tgz"
+          PYTAR="$(pwd)/overlay/repro/packages/veklom-native-state-1.2.0.tar.gz"
+          mkdir -p "$WORK/npm" "$WORK/py"
+          cd "$WORK/npm" && npm init -y >/dev/null 2>&1 && npm install --no-audit --no-fund "$TGZ"
+          node --input-type=module -e "import { evaluateNativeState } from '@veklom/native-state-overlay'; const r = evaluateNativeState({ expectedStateHash: 'a'.repeat(64), observedStateHash: 'a'.repeat(64), expectedTargetId: 'b', observedTargetId: 'b', expectedEpoch: 2, observedEpoch: 2, highwaterEpoch: 1 }); if (!r.allowed || r.chargeMicroUsdc !== 100) process.exit(1); console.log('[OK] npm tarball install smoke PASS');"
+          tar -xzf "$PYTAR" -C "$WORK/py"
+          python3 -m unittest discover -s "$WORK/py/veklom-native-state-1.2.0" -v
+          rm -rf "$WORK"
+
+  macos-acceptance:
+    name: macOS & Swift Acceptance (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify Apple Swift SDK (swift test)
+        run: cd overlay/sdk/swift && swift test
+      - name: Verify Rust SDK (cargo test)
+        run: cd overlay/sdk/rust && cargo test --offline
+      - name: Verify Go SDK (go test)
+        run: cd overlay/sdk/go && go test -v ./...
+      - name: Verify TS SDK & AI provider adapters
+        run: node --test overlay/sdk/ts/veklomNativeState.test.mjs overlay/providers/adapters.test.mjs
+      - name: Verify Python SDK
+        run: python3 -m unittest discover -s overlay/sdk/python -v
+      - name: Verify bit-for-bit deterministic package rebuild
+        run: python3 overlay/repro/build_repro_packages.py --verify
+
+  windows-acceptance:
+    name: Windows MSVC Acceptance (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify repro.ps1 (TS, Providers, Python, Go, SHA256SUMS, bit-exact rebuild)
+        shell: pwsh
+        run: ./overlay/repro/repro.ps1
+      - name: Verify Rust SDK on Windows MSVC (cargo test)
+        run: cd overlay/sdk/rust && cargo test --offline

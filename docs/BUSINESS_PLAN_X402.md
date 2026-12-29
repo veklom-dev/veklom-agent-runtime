@@ -28,6 +28,10 @@ Every team deploying AI agents today hits the same three walls:
 ### Day-1 ROI Math (Conservative)
 - A team running **50,000 agent actions/month** through cloud multimodal retries (`~$0.002–$0.01/step` wasted) burns **`$100–$500/month`** in avoidable tokens alone.
 - With VEKLOM x402 Fair-Usage: first `10,000` actions are **`$0.00`**, next `40,000` deterministic actions cost **`$4.00`** (`40,000 × $0.0001`), **every blocked attack costs `$0.00`**, and total monthly metered spend **cannot exceed `$49.00`** (`$0.00` thereafter).
+- **Pricing Rate vs. Auto-Cap Clarity (Zero Confusion):**
+  - **Deterministic cartridge rate (`$0.0001`/action):** `40,000` paid actions = **`$4.00`**. Hits the `$49.00/mo` Auto-Cap at `490,000` paid + `10,000` free = **`500,000` actions/mo**.
+  - **Hybrid CDP + ROI rate (`$0.0005`/action):** `40,000` paid actions = **`$20.00`**. Hits the `$49.00/mo` Auto-Cap at `98,000` paid + `10,000` free = **`108,000` actions/mo**.
+  - **Combined `$49.00/mo` Auto-Cap:** Shared monthly ceiling across **both** rates combined (`$0.00` per additional action for the remainder of the UTC month).
 - **Net result:** pays for itself in the first afternoon—even before counting prevented fraud or audit-prep hours saved.
 
 ---
